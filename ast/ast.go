@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"io"
 	"math"
+	"slices"
 	"strconv"
 	"strings"
 
@@ -1176,6 +1177,16 @@ func (m *MapNodeIter) Value() Node {
 // KeyValue returns the MappingValueNode of the iterator's current map node entry.
 func (m *MapNodeIter) KeyValue() *MappingValueNode {
 	return m.values[m.idx]
+}
+
+// Reverse returns a _new_ iterator that has reversed ordering
+func (m *MapNodeIter) Reverse() *MapNodeIter {
+	values := slices.Clone(m.values)
+	slices.Reverse(values)
+	return &MapNodeIter{
+		values: values,
+		idx:    -1,
+	}
 }
 
 // MappingNode type of mapping node

@@ -95,6 +95,17 @@ func UseOrderedMap() DecodeOption {
 	}
 }
 
+// ReverseMergeKeySeqOrdering switches override priority ordering to be in-line
+// with YAML merge key spec. Using this option will cause earlier sequence
+// mapping keys to override keys found in later mappings.
+// See spec: https://yaml.org/type/merge.html
+func ReverseMergeKeySeqOrdering() DecodeOption {
+	return func(d *Decoder) error {
+		d.reverseMergeKeySeqOrdering = true
+		return nil
+	}
+}
+
 // UseJSONUnmarshaler if neither `BytesUnmarshaler` nor `InterfaceUnmarshaler` is implemented
 // and `UnmashalJSON([]byte)error` is implemented, convert the argument from `YAML` to `JSON` and then call it.
 func UseJSONUnmarshaler() DecodeOption {

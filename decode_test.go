@@ -3926,3 +3926,61 @@ jobs:
 		t.Fatalf("unexpected url: %v", url)
 	}
 }
+
+func TestReverseOrdering(t *testing.T) {
+
+	testCases := []struct {
+		source string
+		value  any
+	}{
+		{
+			source: `
+a: &a
+  value: 100
+  d: var_z
+
+b: &b
+  unit: "m/s"
+  value: 50
+  d: var_y
+
+c:
+  <<: [*a, *b]
+  d: var_x
+`,
+			value: struct {
+				C struct {
+					Value int    `yaml:"value"`
+					Unit  string `yaml:"unit"`
+					D     string `yaml:"d"`
+				} `yaml:"c"`
+			}{
+				C: struct {
+					Value int    `yaml:"value"`
+					Unit  string `yaml:"unit"`
+					D     string `yaml:"d"`
+				}{
+					Value: 100,
+					Unit:  "m/s",
+					D:     "var_x",
+				},
+			},
+		},
+	}
+	for _, test := range testCases {
+		t.Run(test.source, func(t *testing.T) {
+			buf := bytes.NewBufferString(test.source)
+			dec := yaml.NewDecoder(buf, yaml.ReverseMergeKeySeqOrdering(), yaml.AllowDuplicateMapKey())
+			typ := reflect.ValueOf(test.value).Type()
+			value := reflect.New(typ)
+			if err := dec.Decode(value.Interface()); err != nil {
+				t.Fatalf("%s: %+v", test.source, err)
+			}
+			actual := fmt.Sprintf("%+v", value.Elem().Interface())
+			expect := fmt.Sprintf("%+v", test.value)
+			if actual != expect {
+				t.Fatalf("failed to test [%s], actual=[%s], expect=[%s]", test.source, actual, expect)
+			}
+		})
+	}
+}
