@@ -26,27 +26,28 @@ import (
 
 // Decoder reads and decodes YAML values from an input stream.
 type Decoder struct {
-	reader               io.Reader
-	referenceReaders     []io.Reader
-	anchorNodeMap        map[string]ast.Node
-	anchorValueMap       map[string]reflect.Value
-	customUnmarshalerMap map[reflect.Type]func(context.Context, interface{}, []byte) error
-	commentMaps          []CommentMap
-	toCommentMap         CommentMap
-	opts                 []DecodeOption
-	referenceFiles       []string
-	referenceDirs        []string
-	isRecursiveDir       bool
-	isResolvedReference  bool
-	validator            StructValidator
-	disallowUnknownField bool
-	allowedFieldPrefixes []string
-	allowDuplicateMapKey bool
-	useOrderedMap        bool
-	useJSONUnmarshaler   bool
-	parsedFile           *ast.File
-	streamIndex          int
-	decodeDepth          int
+	reader                     io.Reader
+	referenceReaders           []io.Reader
+	anchorNodeMap              map[string]ast.Node
+	anchorValueMap             map[string]reflect.Value
+	customUnmarshalerMap       map[reflect.Type]func(context.Context, interface{}, []byte) error
+	commentMaps                []CommentMap
+	toCommentMap               CommentMap
+	opts                       []DecodeOption
+	referenceFiles             []string
+	referenceDirs              []string
+	isRecursiveDir             bool
+	isResolvedReference        bool
+	validator                  StructValidator
+	disallowUnknownField       bool
+	allowedFieldPrefixes       []string
+	allowDuplicateMapKey       bool
+	useOrderedMap              bool
+	useJSONUnmarshaler         bool
+	parsedFile                 *ast.File
+	streamIndex                int
+	decodeDepth                int
+	reverseMergeKeySeqOrdering bool
 }
 
 // NewDecoder returns a new decoder that reads from r.
@@ -1136,6 +1137,9 @@ func (d *Decoder) _keyToNodeMap(ctx context.Context, node ast.Node, ignoreMergeK
 	keyMap := map[string]struct{}{}
 	keyToNodeMap := map[string]ast.Node{}
 	mapIter := mapNode.MapRange()
+	if d.reverseMergeKeySeqOrdering && isMerge {
+		mapIter = mapIter.Reverse()
+	}
 	for mapIter.Next() {
 		keyNode := mapIter.Key()
 		if keyNode.IsMergeKey() {
